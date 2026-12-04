@@ -9,26 +9,39 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract app
+        run: |
+          mkdir -p website
+          unzip -o Gulfbound_v1.zip -d website
+          ls -la website
+          test -f website/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages
+          path: website
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Extract app
-        run: unzip -o Gulfbound_v1.zip -d website
-
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: website
-
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages
